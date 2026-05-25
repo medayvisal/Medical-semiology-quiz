@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semiology MCQ Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f5f5f5;
+    --surface2: #eeeeee;
+    --border: #cccccc;
+    --accent: #111111;
+    --accent2: #555555;
+    --accent3: #000000;
+    --text: #111111;
+    --muted: #777777;
+    --correct: #1a7a1a;
+    --wrong: #b00020;
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘IBM Plex Sans’, sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image:
+linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),
+linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
+background-size: 40px 40px;
+pointer-events: none;
+z-index: 0;
+}
+
+.container {
+position: relative;
+z-index: 1;
+max-width: 820px;
+margin: 0 auto;
+padding: 40px 20px 80px;
+}
+
+/* HEADER */
+header {
+text-align: center;
+margin-bottom: 48px;
+}
+
+.badge {
+display: inline-block;
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 11px;
+letter-spacing: 3px;
+text-transform: uppercase;
+color: #111111;
+border: 1px solid #111111;
+padding: 4px 12px;
+margin-bottom: 16px;
+opacity: 0.8;
+}
+
+h1 {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(36px, 7vw, 64px);
+font-weight: 900;
+line-height: 1.05;
+background: linear-gradient(135deg, #111111 0%, #555555 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+margin-bottom: 12px;
+}
+
+.subtitle {
+font-size: 14px;
+color: var(–muted);
+font-family: ‘IBM Plex Mono’, monospace;
+letter-spacing: 1px;
+}
+
+/* PROGRESS BAR */
+.progress-wrap {
+margin-bottom: 32px;
+}
+
+.progress-meta {
+display: flex;
+justify-content: space-between;
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 12px;
+color: var(–muted);
+margin-bottom: 8px;
+}
+
+.progress-bar {
+height: 3px;
+background: var(–border);
+border-radius: 2px;
+overflow: hidden;
+}
+
+.progress-fill {
+height: 100%;
+background: linear-gradient(90deg, #111111, #777777);
+border-radius: 2px;
+transition: width 0.4s ease;
+}
+
+/* QUESTION CARD */
+.question-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 2px;
+padding: 36px;
+margin-bottom: 20px;
+position: relative;
+animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+from { opacity: 0; transform: translateY(12px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.question-card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0;
+width: 3px; height: 100%;
+background: linear-gradient(180deg, #111111, transparent);
+border-radius: 2px 0 0 2px;
+}
+
+.q-number {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 11px;
+color: var(–accent);
+letter-spacing: 2px;
+text-transform: uppercase;
+margin-bottom: 14px;
+opacity: 0.7;
+}
+
+.q-text {
+font-size: 16px;
+line-height: 1.65;
+color: var(–text);
+margin-bottom: 28px;
+font-weight: 400;
+}
+
+/* OPTIONS */
+.options {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.option {
+display: flex;
+align-items: flex-start;
+gap: 14px;
+padding: 14px 18px;
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 2px;
+cursor: pointer;
+transition: all 0.18s ease;
+text-align: left;
+width: 100%;
+color: var(–text);
+font-family: ‘IBM Plex Sans’, sans-serif;
+font-size: 14px;
+line-height: 1.5;
+}
+
+.option:hover:not(:disabled) {
+border-color: #111111;
+background: rgba(0,0,0,0.04);
+transform: translateX(3px);
+}
+
+.option-key {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 11px;
+font-weight: 600;
+color: var(–muted);
+min-width: 20px;
+padding-top: 1px;
+text-transform: uppercase;
+letter-spacing: 1px;
+transition: color 0.18s;
+}
+
+.option.correct {
+border-color: var(–correct);
+background: rgba(26,122,26,0.07);
+}
+.option.correct .option-key { color: var(–correct); }
+
+.option.wrong {
+border-color: var(–wrong);
+background: rgba(176,0,32,0.07);
+}
+.option.wrong .option-key { color: var(–wrong); }
+
+.option.reveal-correct {
+border-color: var(–correct);
+background: rgba(26,122,26,0.05);
+opacity: 0.7;
+}
+
+.option:disabled { cursor: default; transform: none; }
+
+/* FEEDBACK */
+.feedback {
+margin-top: 18px;
+padding: 12px 16px;
+border-radius: 2px;
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 12px;
+letter-spacing: 0.5px;
+display: none;
+align-items: center;
+gap: 10px;
+}
+
+.feedback.show { display: flex; }
+.feedback.correct-fb { background: rgba(26,122,26,0.08); color: var(–correct); border: 1px solid rgba(26,122,26,0.3); }
+.feedback.wrong-fb { background: rgba(176,0,32,0.08); color: var(–wrong); border: 1px solid rgba(176,0,32,0.3); }
+
+/* CONTROLS */
+.controls {
+display: flex;
+justify-content: flex-end;
+gap: 12px;
+margin-top: 8px;
+}
+
+.btn {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 12px;
+letter-spacing: 2px;
+text-transform: uppercase;
+padding: 12px 28px;
+border: 1px solid;
+border-radius: 2px;
+cursor: pointer;
+transition: all 0.18s ease;
+}
+
+.btn-primary {
+background: #111111;
+border-color: #111111;
+color: #ffffff;
+font-weight: 600;
+}
+
+.btn-primary:hover {
+background: transparent;
+color: #111111;
+}
+
+.btn-ghost {
+background: transparent;
+border-color: var(–border);
+color: var(–muted);
+}
+
+.btn-ghost:hover {
+border-color: var(–muted);
+color: var(–text);
+}
+
+.btn:disabled {
+opacity: 0.3;
+cursor: default;
+}
+
+/* SCORE PANEL */
+.score-panel {
+display: flex;
+gap: 12px;
+margin-bottom: 32px;
+flex-wrap: wrap;
+}
+
+.score-chip {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 11px;
+letter-spacing: 1px;
+padding: 6px 14px;
+border-radius: 2px;
+border: 1px solid var(–border);
+background: var(–surface);
+}
+
+.score-chip span { font-weight: 600; }
+.score-chip.correct-chip { border-color: rgba(26,122,26,0.4); color: var(–correct); }
+.score-chip.wrong-chip { border-color: rgba(176,0,32,0.4); color: var(–wrong); }
+.score-chip.total-chip { border-color: rgba(0,0,0,0.3); color: #111111; }
+
+/* RESULTS */
+#results {
+display: none;
+text-align: center;
+padding: 60px 40px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 2px;
+animation: slideIn 0.4s ease;
+}
+
+.result-score {
+font-family: ‘Playfair Display’, serif;
+font-size: 96px;
+font-weight: 900;
+line-height: 1;
+margin-bottom: 8px;
+}
+
+.result-label {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 12px;
+letter-spacing: 3px;
+color: var(–muted);
+text-transform: uppercase;
+margin-bottom: 32px;
+}
+
+.result-grade {
+font-family: ‘Playfair Display’, serif;
+font-size: 28px;
+margin-bottom: 8px;
+}
+
+.result-msg {
+font-size: 14px;
+color: var(–muted);
+margin-bottom: 36px;
+line-height: 1.6;
+}
+
+/* CATEGORY FILTER */
+.filter-bar {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+margin-bottom: 24px;
+}
+
+.filter-btn {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 10px;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+padding: 5px 12px;
+border-radius: 2px;
+border: 1px solid var(–border);
+background: var(–surface);
+color: var(–muted);
+cursor: pointer;
+transition: all 0.15s;
+}
+
+.filter-btn.active, .filter-btn:hover {
+border-color: #111111;
+color: #111111;
+}
+
+/* START SCREEN */
+#start-screen {
+text-align: center;
+padding: 48px 32px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 2px;
+}
+
+.start-stats {
+display: flex;
+justify-content: center;
+gap: 40px;
+margin: 32px 0;
+flex-wrap: wrap;
+}
+
+.stat-item {
+text-align: center;
+}
+
+.stat-num {
+font-family: ‘Playfair Display’, serif;
+font-size: 48px;
+font-weight: 900;
+color: #111111;
+display: block;
+}
+
+.stat-lbl {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 10px;
+letter-spacing: 2px;
+color: var(–muted);
+text-transform: uppercase;
+}
+
+.divider {
+width: 1px;
+background: var(–border);
+align-self: stretch;
+}
+
+.mode-select {
+display: flex;
+gap: 10px;
+justify-content: center;
+margin-bottom: 28px;
+flex-wrap: wrap;
+}
+
+.mode-btn {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 11px;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+padding: 10px 20px;
+border-radius: 2px;
+border: 1px solid var(–border);
+background: var(–surface2);
+color: var(–muted);
+cursor: pointer;
+transition: all 0.18s;
+}
+
+.mode-btn.active {
+border-color: #111111;
+color: #111111;
+background: rgba(0,0,0,0.06);
+}
+</style>
+
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">Medical Education</div>
+    <h1>Semiology Quiz</h1>
+    <p class="subtitle">150 Questions · Signs, Symptoms & Clinical Diagnosis</p>
+  </header>
+
+  <!-- START SCREEN -->
+
+  <div id="start-screen">
+    <div class="start-stats">
+      <div class="stat-item">
+        <span class="stat-num">150</span>
+        <span class="stat-lbl">Questions</span>
+      </div>
+      <div class="divider"></div>
+      <div class="stat-item">
+        <span class="stat-num">10</span>
+        <span class="stat-lbl">Topics</span>
+      </div>
+      <div class="divider"></div>
+      <div class="stat-item">
+        <span class="stat-num">MCQ</span>
+        <span class="stat-lbl">Format</span>
+      </div>
+    </div>
+
+```
+<p style="color:var(--muted);font-size:14px;margin-bottom:24px;line-height:1.7;">
+  Select quiz mode and number of questions, then begin.
+</p>
+
+<div style="margin-bottom:20px;">
+  <p style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">Mode</p>
+  <div class="mode-select">
+    <button class="mode-btn active" onclick="selectMode('all',this)">All Questions</button>
+    <button class="mode-btn" onclick="selectMode('random20',this)">Random 20</button>
+    <button class="mode-btn" onclick="selectMode('random50',this)">Random 50</button>
+  </div>
+</div>
+
+<button class="btn btn-primary" onclick="startQuiz()" style="font-size:13px;padding:14px 40px;">
+  Begin Quiz
+</button>
+```
+
+  </div>
+
+  <!-- QUIZ AREA -->
+
+  <div id="quiz-area" style="display:none;">
+    <div class="score-panel">
+      <div class="score-chip total-chip">Q <span id="q-counter">1</span> / <span id="q-total">150</span></div>
+      <div class="score-chip correct-chip">✓ <span id="score-correct">0</span></div>
+      <div class="score-chip wrong-chip">✗ <span id="score-wrong">0</span></div>
+    </div>
+
+```
+<div class="progress-wrap">
+  <div class="progress-meta">
+    <span id="progress-label">Question 1 of 150</span>
+    <span id="progress-pct">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="question-card" id="question-card">
+  <div class="q-number" id="q-number">Question 01</div>
+  <div class="q-text" id="q-text"></div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-ghost" onclick="skipQuestion()">Skip</button>
+  <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Next →</button>
+</div>
+```
+
+  </div>
+
+  <!-- RESULTS -->
+
+  <div id="results">
+    <div class="result-score" id="result-pct" style="color:var(--accent)">—</div>
+    <div class="result-label">Final Score</div>
+    <div class="result-grade" id="result-grade"></div>
+    <div class="result-msg" id="result-msg"></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="restartQuiz()">Restart Quiz</button>
+      <button class="btn btn-ghost" onclick="showStartScreen()">Change Mode</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  { q: "What is a function of lymphatic systems?", opts: ["Transport blood and fluid","Fighting against infection and inflammation","Keep fluid balance and immune system","Transport fluid to heart and blood vessels"], ans: 2 },
+  { q: "What is hyperthermia?", opts: ["Is a temperature over 38.5°C by rectum","Is a temperature over 37.7°C by rectum","Is a temperature over 37.9°C by rectum","All above"], ans: 0 },
+  { q: "What is pathognomonic?", opts: ["It is a specific disease","It is a procedure to examine patients","It is a typical sign of disease","It is a diagnosis of disease"], ans: 2 },
+  { q: "What is Kernig's sign?", opts: ["Used to diagnose bone fracture","Used to diagnose joint pain","Used to diagnose meningitis","Used to diagnose hip dislocation"], ans: 2 },
+  { q: "A 12-year-old boy came with swelling at legs, pale, fatigue, and palpitation. Lab test: protein in urine and low albumin in blood. What is the likely diagnosis?", opts: ["Diabetes mellitus type 1","Diabetes mellitus type 2","Bladder stone","Nephrotic syndrome"], ans: 3 },
+  { q: "BMI = 31 is classified as:", opts: ["Normal weight","Low weight","Over weight","Obesity"], ans: 3 },
+  { q: "How to calculate BMI?", opts: ["Weight in kg divides height in m²","Height in cm² divides weight in gram","Height in m² divides weight in kg","Weight in kg divides height in cm²"], ans: 0 },
+  { q: "How many layers of pleura are there?", opts: ["1","2","3","4"], ans: 1 },
+  { q: "A man's temperature is 38°C, given Paracetamol 500mg every 6 hours, but a day later temperature is over 40°C. What type of fever is this?", opts: ["Continue fever","Intermittent fever","Relapsing fever","Remittent fever"], ans: 3 },
+  { q: "Taking blood pressure with sphygmomanometer — what is the correct preparation?", opts: ["Resting 5 min and sit or lay down","Resting 15 min and sit","Resting 30 min and lay down","No resting and sit or lay down"], ans: 0 },
+  { q: "What is normal blood pressure?", opts: ["Diastole < 130mmHg, systole < 85mmHg","Diastole < 150mmHg, systole < 90mmHg","Diastole < 85mmHg, systole < 130mmHg","Diastole > 130mmHg, systole > 85mmHg"], ans: 2 },
+  { q: "What is Murphy's sign?", opts: ["It is a sign of acute hepatitis","It is a symptom of cholecystitis","It is a procedure to find the gallstone","It is a procedure to find cholecystitis"], ans: 3 },
+  { q: "What is a common location for checking heart rate (pulse)?", opts: ["Brachial","Carotid","Radial","Dorsal pedal"], ans: 2 },
+  { q: "A fever woman with palpitation — what should her heart rate be?", opts: ["66 bpm","85 bpm","122 bpm","75 bpm"], ans: 2 },
+  { q: "A man with fever, chill, productive cough with yellow sputum, BP 135/85, pulse 112/min, temp 38.5°C, RR 28/min, left chest pain. WBC 18×10³/mm³, Neutrophil 85%. What is the clinical diagnosis?", opts: ["Normal influenza","Left bacterial pneumonia","Left viral pneumonia","Left pneumothorax"], ans: 1 },
+  { q: "A healthy man is sleeping well. His heart rate should be:", opts: ["100 bpm","45 bpm","58 bpm","122 bpm"], ans: 2 },
+  { q: "A small boy with productive cough, fever and dyspnea. His respiratory rate should be:", opts: ["16/min","20/min","12/min","32/min"], ans: 3 },
+  { q: "What is the normal respiratory rate?", opts: ["12–18/min","18–24/min","14–20/min","16–22/min"], ans: 0 },
+  { q: "A patient with lower limb fracture is still very painful after Paracetamol and Tramadol by mouth. IV painkiller is decided. What is the pain scale?", opts: ["Pain scale 4","Pain scale 3","Pain scale 8","Pain scale 6"], ans: 2 },
+  { q: "Which one is true about body fluids?", opts: ["Extracellular fluid is water in cells","Extracellular fluid is water in and around cells","Blood plasma is intracellular fluid","Blood plasma is extracellular fluid"], ans: 3 },
+  { q: "The most fluid is found in:", opts: ["Intracellular","Extracellular","Interstitial space","Blood plasma"], ans: 0 },
+  { q: "Which one is FALSE?", opts: ["Na⁺ is an intracellular ion","Na⁺ is an extracellular ion","K⁺ is an intracellular ion","Cl⁻ is an extracellular ion"], ans: 0 },
+  { q: "What solution is NOT isotonic?", opts: ["Normal saline 0.9%","Dextrose 50%","Dextrose 5%","Lactated Ringer"], ans: 1 },
+  { q: "What is the definition of semiology?", opts: ["Study about sign and symptom","Study about how to make diagnosis","To do taking history and physical examination finding signs and symptoms","Study about function of organ"], ans: 2 },
+  { q: "A 13 kg girl with diarrhea and vomiting has 7% dehydration and needs IVF. How much IVF per day?", opts: ["1100 ml/day","1200 ml/day","1150 ml/day","1050 ml/day"], ans: 0 },
+  { q: "A man with sunken eyes, very thirsty, oliguria 300ml since night, vomiting and watery diarrhea 5–7 times. What is his dehydration level?", opts: ["< 5%","5–8%","10%","> 12%"], ans: 2 },
+  { q: "How many types of edema are there?", opts: ["2","3","4","5"], ans: 0 },
+  { q: "What is hemoglobin?", opts: ["Protein within red blood cells that carries oxygen","Carry oxygen throughout body","The substance to control blood clot","Percentage of blood made of red blood cell"], ans: 0 },
+  { q: "Physical jaundice in neonate usually occurs:", opts: ["At birth","One hour after birth","One month after birth","2–4 days after birth"], ans: 3 },
+  { q: "What is orthopnea?", opts: ["Dyspnea when sitting","Dyspnea when walking","Dyspnea when speaking","Dyspnea when laying down"], ans: 3 },
+  { q: "A woman with weight loss, eating a lot without gaining, missed menses 3 months, palpitation, prefers fan. What tests are needed first?", opts: ["Glycemia and HbA1C","Glycemia only","HbA1C","T4, T3 and TSH"], ans: 3 },
+  { q: "How many grades of pitting edema are there?", opts: ["2","3","4","5"], ans: 2 },
+  { q: "An old lady with tiredness, weakness, diarrhea, weight loss, low blood sugar, dizziness — bought drugs for joint pain for years and recently stopped. Most suspected diagnosis?", opts: ["Diabetes mellitus","Hypothyroidism","Addison's disease","Cushing's syndrome"], ans: 2 },
+  { q: "What is hematocrit?", opts: ["Protein within red blood cells that carries oxygen","Carry oxygen throughout body","The substance to control blood clot","Percentage of blood made of red blood cell"], ans: 3 },
+  { q: "How many common types of diabetes mellitus are there?", opts: ["1 type","2 types","3 types","4 types"], ans: 1 },
+  { q: "Taking blood pressure with sphygmomanometer — cuff placement:", opts: ["Cuff should not be bigger than 50% of upper arm, placed over 0.5 cm above antecubital crease","Cuff should not be bigger than 40% of upper arm, placed over 1.5 cm above antecubital crease","Cuff should not be bigger than 40% of upper arm, placed over 2.5 cm above antecubital crease","Cuff should not be bigger than 50% of upper arm, placed over 2.5 cm above antecubital crease"], ans: 1 },
+  { q: "Which is a diagnosis of type 2 diabetes mellitus?", opts: ["FBS = 110 mg/dl, HbA1C = 6%","FBS = 120 mg/dl, HbA1C = 6.3%","FBS = 130 mg/dl, HbA1C = 6.7%","RBS = 150 mg/dl, HbA1C = 6%"], ans: 2 },
+  { q: "A man with bradycardia, dry skin, and anterior neck mass. Best tests to confirm diagnosis?", opts: ["Chest X-ray","CBC","T4, T3 and TSH","Abdomen ultrasound"], ans: 2 },
+  { q: "How to differentiate internal jugular pressure (IJP) from carotid artery?", opts: ["IJP is higher than carotid artery","IJP is lower than carotid artery","IJP is double waveform pulsation; carotid pulse is single","IJP is single waveform pulsation; carotid pulse is double"], ans: 2 },
+  { q: "What is the cardinal sign of diabetes mellitus?", opts: ["Weight loss, high sugar and obesity","Polyuria, polydipsia, polyphagia","Fatigue, weight loss, polyuria, thirst","Polydipsia, polyphagia, obesity"], ans: 1 },
+  { q: "Is the appendix an unnecessary part of the intestine?", opts: ["Yes, because it can cause appendicitis","Yes, because it is very small","No, because it is a lymphatic organ","No, because it is a part of ileum"], ans: 2 },
+  { q: "A doctor examined a patient and found jaundice. Therefore:", opts: ["Jaundice is a sign","Jaundice is a disease","Jaundice is a technique of examination","All correct"], ans: 0 },
+  { q: "What is the thymus?", opts: ["Located in abdominal organ","Located in thorax and behind heart","Located in thorax and in front of heart","Located in epigastric and will disappear when adult"], ans: 2 },
+  { q: "Syndrome is:", opts: ["Type of symptoms","A group of signs and symptoms to express or find disease","A name of disease","Syndrome is a synonym of symptom"], ans: 1 },
+  { q: "How many stages of cancer are there?", opts: ["4","5","6","7"], ans: 0 },
+  { q: "Acanthosis nigricans is a sign of:", opts: ["Skin psoriasis","Hair psoriasis","Insulin resistance","Sun burn"], ans: 2 },
+  { q: "The risk factor of benign prostatic hypertrophy is:", opts: ["Female > 55 years","Male > 55 years","Female < 55 years","Male < 55 years"], ans: 1 },
+  { q: "How many layers of skin are there?", opts: ["2 layers","3 layers","1 layer","4 layers"], ans: 1 },
+  { q: "Which layer in skin anatomy has blood vessels?", opts: ["Epidermis","Dermis and subcutaneous tissue","Epidermis and dermis","Muscle layer"], ans: 1 },
+  { q: "A boy burned by hot water has big fluid collection in skin. What is this lesion?", opts: ["Cyst","Nodule","Bulla","Vesicle"], ans: 2 },
+  { q: "What is pneumothorax?", opts: ["Pus in pleural space","Blood in pleural space","Air in pleural space","Nothing in pleural space"], ans: 2 },
+  { q: "What is the cause of paronychia?", opts: ["Virus","Fungus","Idiopathic","Bacteria"], ans: 3 },
+  { q: "Which one is correct about the hair cycle?", opts: ["Anagen, telogen, catagen","Catagen, anagen, telogen","Telogen, anagen, catagen","Anagen, catagen, telogen"], ans: 3 },
+  { q: "What is alopecia totalis?", opts: ["No hair both on body and scalp","Patchy baldness","No hair on scalp only","Hair loss"], ans: 2 },
+  { q: "What is a serology test?", opts: ["Neutrophil","Blood culture","Hepatitis B virus","Transaminase"], ans: 2 },
+  { q: "What is the normal value of Neutrophil?", opts: ["4.5×10³–12×10³/mm³","4.3–5.9×10⁶/mm³","55–70%","13.5–17.5 g/dl"], ans: 2 },
+  { q: "Bilirubin tests are for finding:", opts: ["Kidney function","Bone function","Biliary obstruction","Joint pain"], ans: 2 },
+  { q: "Which vein is best for venipuncture?", opts: ["Brachial artery","Cubital vein","Cephalic vein","Basilic vein"], ans: 1 },
+  { q: "The risk factor of breast cancer is:", opts: ["Female > 50 years","Female < 50 years","Male < 50 years","Male > 50 years"], ans: 0 },
+  { q: "Which is the most common place for arterial blood gas?", opts: ["Femoral artery","Radial vein","Brachial artery","Radial artery"], ans: 3 },
+  { q: "The most common place for lumbar puncture:", opts: ["T4–5","L4–5","C4–5","L3–4"], ans: 1 },
+  { q: "How many layers of pleura are there? (Q62)", opts: ["1","2","3","4"], ans: 1 },
+  { q: "What is the internal pleural layer?", opts: ["Visceral","Parietal","Inner layer","Alveolar"], ans: 0 },
+  { q: "A patient has an ulceration mass invading into dermis with local lymph nodes. Other organs normal. TNM staging?", opts: ["T1N0M0","T1N1M1","T2N1M0","T2N1M1"], ans: 2 },
+  { q: "How many lobes are there in the right lung?", opts: ["2","3","4","5"], ans: 1 },
+  { q: "Which one is TRUE about tonicity?", opts: ["Hypertonic is one that has a higher solute concentration outside the cell than inside","Hypotonic is one that has a higher solute concentration outside the cell than inside","Isotonic is one that has a higher solute concentration outside the cell than inside","Isotonic is one that has a lower solute concentration outside the cell than inside"], ans: 0 },
+  { q: "What is pleural effusion?", opts: ["Pus in pleural space","Water in pleural space","Air in pleural space","Nothing in pleural space"], ans: 1 },
+  { q: "What differentiates petechiae from purpura?", opts: ["Skin color","Depth of lesion","Size of lesion","Location of lesion"], ans: 2 },
+  { q: "To remove air from pleural space, which is correct for chest tube placement?", opts: ["Mid-scapular line at 5–6th intercostal space","Mid-axillary line at 5–6th intercostal space","Mid-scapular line at 2–3rd intercostal space","Mid-axillary line at 2–3rd intercostal space"], ans: 1 },
+  { q: "How many jugular veins are there?", opts: ["1","2","3","4"], ans: 3 },
+  { q: "Where do you listen for the mitral valve?", opts: ["Right 2nd–3rd intercostal space","Left 2nd–3rd intercostal space","Left 4th–5th intercostal space","Left nipple level"], ans: 3 },
+  { q: "Where do you listen for the aortic valve?", opts: ["Right 2nd–3rd intercostal space","Left 2nd–3rd intercostal space","Left 4th–5th intercostal space","Left nipple level"], ans: 0 },
+  { q: "A man says he has headache and muscle ache. Which is correct?", opts: ["Headache is a sign and muscle ache is a symptom","Headache is a disease and muscle ache is a symptom","Both are signs","Both are symptoms"], ans: 3 },
+  { q: "How many techniques to palpate the abdomen?", opts: ["1","2","3","4"], ans: 1 },
+  { q: "What is semiology? (Q75)", opts: ["A subject to study biology","A subject to study disease","A subject to study symptoms and signs of disease","A subject to study function of organ"], ans: 2 },
+  { q: "The following are possible methods of identifying patient signs:", opts: ["Interviewing the patient","Clinical investigation such as lab tests","Physical examinations","All are correct"], ans: 3 },
+  { q: "The following is an example of signs:", opts: ["Tiredness and pain","Temperature and dysphagia","Blood test and redness","Hepatomegaly and abdominal noise"], ans: 3 },
+  { q: "You will most likely develop your field impression based on:", opts: ["Medication the patient is taking","Chief complaint and patient history","Results of your secondary assessment","Patient's perception of their problem"], ans: 1 },
+  { q: "The 2 most important information to obtain initially are:", opts: ["Patient's name and chief complaint","Chief complaint and patient's address","Patient's name and family physician","Chief complaint and patient's sex"], ans: 0 },
+  { q: "The following are signs of cardiovascular disease EXCEPT:", opts: ["Apnea","Dyspnea and paroxysmal nocturnal dyspnea","Hemoptysis and hematemesis","Edema and orthopnea"], ans: 0 },
+  { q: "The following are signs of left heart failure EXCEPT:", opts: ["Hepatomegaly and edema","Pulmonary edema and pleural effusion","Extension of jugular vein pressure","A and C"], ans: 3 },
+  { q: "The following are signs of genitourinary system complication EXCEPT:", opts: ["Nocturia","Hematuria","Dysuria","Dysphagia"], ans: 3 },
+  { q: "The following are methods of physical examination EXCEPT:", opts: ["Inspection","Palpitation","Percussion","Auscultation"], ans: 1 },
+  { q: "The following are vital signs EXCEPT:", opts: ["Fever","Blood temperature","Blood pressure","Heart rate"], ans: 1 },
+  { q: "The following are signs of right-side heart failure EXCEPT:", opts: ["Edema and pleural effusion","Jugular vein pressure extension","Pulmonary edema","A and C"], ans: 2 },
+  { q: "The following are signs of respiratory disease EXCEPT:", opts: ["Hematemesis","Hemoptysis","Apnea","Dyspnea"], ans: 0 },
+  { q: "What is a solution that has higher solute concentration OUTSIDE the cell than inside?", opts: ["Hypertonic solution","Hypotonic solution","Isotonic solution","All of the above"], ans: 0 },
+  { q: "What is a solution that has higher solute concentration INSIDE the cell than outside?", opts: ["Hypertonic solution","Hypotonic solution","Isotonic solution","All of the above"], ans: 1 },
+  { q: "What is a solution that has the same concentration inside and outside the cell?", opts: ["Hypertonic solution","Hypotonic solution","Isotonic solution","All of the above"], ans: 2 },
+  { q: "Action of parathyroid hormone in the human body:", opts: ["Decrease blood sodium level","Increase blood sodium level","Decrease blood calcium level","Increase blood calcium level"], ans: 3 },
+  { q: "This is NOT a function of insulin:", opts: ["Decreasing glycogenolysis","Lipogenesis","Gluconeogenesis","Glycogenesis"], ans: 2 },
+  { q: "Effects of hypothyroidism include all BUT:", opts: ["Diarrhea","Lethargy","Anorexia","Weight gain"], ans: 0 },
+  { q: "Which would LEAST likely be associated with thyrotoxicosis?", opts: ["Tachycardia","Increased appetite","Somnolence","Tremor"], ans: 2 },
+  { q: "What gland requires iodine to produce its hormone?", opts: ["Adrenal cortex","Pancreas","Parathyroid glands","Thyroid gland"], ans: 3 },
+  { q: "An exophthalmic goiter is a symptom of:", opts: ["Grave's disease","Hashimoto's disease","Myxedema","Acromegaly"], ans: 0 },
+  { q: "Hypothyroidism in adults due to an underactive thyroid is:", opts: ["Grave's disease","Hashimoto's disease","Myxedema","Acromegaly"], ans: 2 },
+  { q: "Identify the gland that secretes cortisone and aldosterone:", opts: ["Thyroid","Parathyroid","Pancreas","Adrenal"], ans: 3 },
+  { q: "Identify a characteristic of type 1 diabetes:", opts: ["Development has correlation with obesity","Most common form of diabetes","Body cells do not respond to insulin","Treatment usually involves insulin injections"], ans: 3 },
+  { q: "Which symptom of diabetes mellitus is correctly matched to its description?", opts: ["Polyuria – excessive thirst","Polyphagia – excessive ketone in the blood","Polydipsia – excessive urine","Glycosuria – excessive sugar in the urine"], ans: 3 },
+  { q: "To percuss the liver of an adult patient, you should begin at:", opts: ["Right upper quadrant","Right lower quadrant","Left upper quadrant","Left lower quadrant"], ans: 0 },
+  { q: "To palpate the spleen, you should begin at:", opts: ["Right upper quadrant","Right lower quadrant","Left upper quadrant","Left lower quadrant"], ans: 2 },
+  { q: "A patient visits with hematemesis. What do you expect?", opts: ["Stomach ulcers","Pancreatic cancer","Appendicitis","Urinary tract infection"], ans: 0 },
+  { q: "After listening to all quadrants, bowel sounds are absent. Your patient likely has:", opts: ["Aortic aneurysm","Paralytic ileus","Gastroenteritis","Fluid and electrolyte imbalance"], ans: 1 },
+  { q: "You hear high-pitched tinkling sound and abdominal distension. The patient likely has:", opts: ["Intestinal obstruction","Gastroenteritis","Appendicitis","Liver cirrhosis"], ans: 0 },
+  { q: "During physical examination of the abdomen, preparing to auscultate, you should:", opts: ["Palpate the abdomen before auscultation","Listen in each quadrant for 15 seconds","Use the diaphragm of the stethoscope","Begin auscultation in the left upper quadrant"], ans: 2 },
+  { q: "To palpate the spleen, you should:", opts: ["Ask the patient to exhale deeply","Place the right hand below the left costal margin","Point the fingers of the left hand downward","Ask the patient to remain in a supine position"], ans: 1 },
+  { q: "How to perform rebound tenderness:", opts: ["Ask the patient to assume a side-lying position","Perform this abdominal assessment first","Palpate lightly while slowly releasing pressure","Palpate deeply while quickly releasing pressure"], ans: 3 },
+  { q: "To assess for early jaundice, you will assess:", opts: ["Sclera and hard palate","Nail bed","Lips","All visible skin surface"], ans: 0 },
+  { q: "Checking skin temperature is best accomplished by using:", opts: ["The palmar surface of the hands","The ventral surface of the hands","The fingertips","The dorsal surface of the hands"], ans: 3 },
+  { q: "Assessing patient's skin turgor is done to assess which clinical finding?", opts: ["Edema","Dehydration","Vitiligo","Scleroderma"], ans: 1 },
+  { q: "Examining nail beds — which finding indicates a normal angle?", opts: ["60 degrees","100 degrees","160 degrees","180 degrees"], ans: 2 },
+  { q: "Assessing capillary refill in a warm room — which finding is normal?", opts: ["< 1 second","< 2 seconds","2–3 seconds","Time is not significant as long as color returns"], ans: 1 },
+  { q: "Functions of the skin include:", opts: ["Temperature regulation","Secretion of a drying substance called sebum","Production of vitamin C","Production of new cells by melanocyte"], ans: 0 },
+  { q: "Assessing hyperthyroidism patient for a bruit — which technique?", opts: ["Palpation","Percussion","Inspection","Auscultation"], ans: 3 },
+  { q: "A patient suspected of breast cancer — what test will a physician conduct mostly to diagnose?", opts: ["Blood test","Mammography","CT scan","Pap smear"], ans: 1 },
+  { q: "Cancer is related to:", opts: ["Non-malignant tumor","Uncontrolled growth of tissues","Controlled division of tissues","None of the above"], ans: 1 },
+  { q: "In TNM staging, the report says T1N0M0. What does N0 mean?", opts: ["A cancer in regional lymph node can't be measured","No cancer present in regional lymph node","Cancer in distant lymph node can't be measured","No cancer found in other body parts"], ans: 1 },
+  { q: "The category 'T' in the TNM system stands for:", opts: ["Time","Tumor","Tissue","Test"], ans: 1 },
+  { q: "The category 'N' in the TNM system stands for:", opts: ["Number","Necrosis","Nodes","Normal"], ans: 2 },
+  { q: "The category 'M' in the TNM system gives detail about:", opts: ["If the cancer has spread to other parts of the body","The number and location of lymph nodes that have cancer","The size of the tumor growing into other tissue","If the cancer cells appear abnormal"], ans: 0 },
+  { q: "Which stage of cancer is called metastatic cancer?", opts: ["Stage 1","Stage 3","Stage 2","Stage 4"], ans: 3 },
+  { q: "Cells in a hypertonic solution will:", opts: ["Swell and burst","Dehydrate","Hemolyze","Not be affected"], ans: 1 },
+  { q: "A biopsy is:", opts: ["A removal of biological fluid","The removal of an organ","A collection of blood","Excision of a representative tissue sample"], ans: 3 },
+  { q: "Which statement is FALSE when performing a venipuncture?", opts: ["The vein is entered at a 15–20° angle","The bevel of the needle is pointed up when entering the vein","The tourniquet is removed before withdrawing the needle","The patient's arm is cleansed before palpating the vein"], ans: 3 },
+  { q: "What vein is NOT used to obtain a venous blood sample?", opts: ["Basilic vein","Cephalic vein","Femoral vein","Medial cubital vein"], ans: 2 },
+  { q: "'S' in SOAP progression note stands for:", opts: ["Subject","System","Sex","Severity"], ans: 0 },
+  { q: "'O' in SOAP progression note stands for:", opts: ["Obstruction","Over","Objective","Optical"], ans: 2 },
+  { q: "'A' in SOAP progression note stands for:", opts: ["Aim","Admission","Airway","Assessment"], ans: 3 },
+  { q: "'P' in SOAP progression note stands for:", opts: ["Pulse","Pressure","Permission","Plan"], ans: 3 },
+  { q: "CC stands for:", opts: ["Chef complaint","Chief complaint","Case complaint","Cerebral crush"], ans: 1 },
+  { q: "What is differential diagnosis?", opts: ["Other diagnosis","Distinguishing between various diseases and conditions that can cause similar symptoms","Other techniques to make a diagnosis of disease","Laboratory tests to make diagnosis of disease"], ans: 1 },
+  { q: "Where to place stethoscope for listening mitral valve?", opts: ["Right 2nd intercostal space","Left 2nd intercostal space","Below left nipple","Left 5th intercostal space"], ans: 3 },
+  { q: "Where to place stethoscope for listening aortic valve?", opts: ["Right 2nd intercostal space","Left 2nd intercostal space","Below left nipple","Left 5th intercostal space"], ans: 0 },
+  { q: "Where to place stethoscope for listening pulmonary valve?", opts: ["Right 2nd intercostal space","Left 2nd intercostal space","Below left nipple","Left 5th intercostal space"], ans: 1 },
+  { q: "Asking the patient to repeat 'ninety-nine' or 'one-one-one' — what is this procedure?", opts: ["Chest expansion","Lung auscultation","Tactile fremitus","Lung percussion"], ans: 2 },
+  { q: "What is clinical diagnosis?", opts: ["It is a final diagnosis","It is a summary diagnosis","It is based on medical history and physical examination","It is based on medical history, physical examination and investigations"], ans: 2 },
+  { q: "What is prognosis?", opts: ["The final management of disease","Estimate the future of disease","To plan the management of disease","Follow up the patient"], ans: 1 },
+  { q: "Lymphocytes are of two types, they are:", opts: ["T-cell and erythrocytes","Erythrocytes and platelets","T-cell and platelets","T-cell and B-cell"], ans: 3 },
+  { q: "Cardinal signs of inflammation EXCEPT:", opts: ["Redness","Heat","Swelling and pain","Ischemia"], ans: 3 },
+  { q: "Oval or bean-shaped masses of lymphatic tissue are called:", opts: ["Lymph vessels","Lymph capillaries","Lymph nodes","Lymph trunk"], ans: 2 },
+  { q: "Which of the following is NOT considered a lymphatic organ?", opts: ["Tonsils","Spleen","Liver","Thymus"], ans: 2 },
+  { q: "Where are the tonsils located in the human body?", opts: ["Throat","Abdomen","Brain","Liver"], ans: 0 },
+  { q: "The spleen is responsible for:", opts: ["Lymph production","Filtration of blood and immune response","Digestion of dietary fats","Oxygen transport"], ans: 1 },
+  { q: "A 53-year-old female with symptomatic anemia: low Hb, low MCV, low RBC, low ferritin. Diagnosis?", opts: ["Anemia of chronic disease","Beta thalassemia","Iron deficiency anemia","Autoimmune hemolytic anemia"], ans: 2 },
+  { q: "The normal blood pressure cuff instrument is called:", opts: ["Spirometer","Sphygmomanometer","Stethoscope","Oximeter"], ans: 1 },
+  { q: "Which instrument is used for hearing internal sounds of the human body?", opts: ["Microscope","Stethoscope","Thermometer","Spirometer"], ans: 1 },
+  { q: "Which is a non-invasive method of monitoring oxygen saturation in the patient's blood?", opts: ["Pulse oximeter","Arterial blood gas","Biopsy","CT scan"], ans: 0 },
+  { q: "Which technique is often used to visualize bone fractures?", opts: ["X-ray","MRI","CT scan","Ultrasound"], ans: 0 },
+  { q: "Which device is commonly used in hospitals to continuously monitor vital signs?", opts: ["Spirometer","Defibrillator","Patient monitor","Stethoscope"], ans: 2 },
+  { q: "The proper position for chest tube placement in pneumothorax is:", opts: ["2nd intercostal space mid-axillary line","5th intercostal space mid-axillary line","3rd intercostal space mid-axillary line","4th intercostal space mid-axillary line"], ans: 0 },
+];
+
+const KEYS = ['a','b','c','d'];
+let questions = [];
+let currentIndex = 0;
+let scoreCorrect = 0;
+let scoreWrong = 0;
+let answered = false;
+let mode = 'all';
+
+function selectMode(m, el) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function startQuiz() {
+  let pool = [...ALL_QUESTIONS];
+  if (mode === 'random20') {
+    pool = shuffle(pool).slice(0, 20);
+  } else if (mode === 'random50') {
+    pool = shuffle(pool).slice(0, 50);
+  }
+  questions = pool;
+  currentIndex = 0;
+  scoreCorrect = 0;
+  scoreWrong = 0;
+
+  document.getElementById('q-total').textContent = questions.length;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+  renderQuestion();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderQuestion() {
+  answered = false;
+  document.getElementById('next-btn').disabled = true;
+
+  const q = questions[currentIndex];
+  const num = currentIndex + 1;
+  const total = questions.length;
+  const pct = Math.round((currentIndex / total) * 100);
+
+  document.getElementById('q-number').textContent = `Question ${String(num).padStart(2,'0')}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-counter').textContent = num;
+  document.getElementById('progress-label').textContent = `Question ${num} of ${total}`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // Reset feedback
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+
+  // Render options
+  const optEl = document.getElementById('options');
+  optEl.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-key">${KEYS[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, btn);
+    optEl.appendChild(btn);
+  });
+
+  // Re-animate card
+  const card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = '';
+}
+
+function selectAnswer(selected, btn) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentIndex];
+  const correct = q.ans;
+  const allBtns = document.querySelectorAll('.option');
+
+  allBtns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct && i !== selected) b.classList.add('reveal-correct');
+  });
+
+  const fb = document.getElementById('feedback');
+
+  if (selected === correct) {
+    btn.classList.add('correct');
+    scoreCorrect++;
+    fb.className = 'feedback correct-fb show';
+    fb.textContent = '✓ Correct!';
+  } else {
+    btn.classList.add('wrong');
+    scoreWrong++;
+    fb.className = 'feedback wrong-fb show';
+    fb.textContent = `✗ Incorrect. Correct answer: ${KEYS[correct].toUpperCase()}`;
+  }
+
+  document.getElementById('score-correct').textContent = scoreCorrect;
+  document.getElementById('score-wrong').textContent = scoreWrong;
+  document.getElementById('next-btn').disabled = false;
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function skipQuestion() {
+  if (!answered) {
+    scoreWrong++;
+    document.getElementById('score-wrong').textContent = scoreWrong;
+  }
+  currentIndex++;
+  if (currentIndex >= questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-area').style.display = 'none';
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+
+  const total = questions.length;
+  const pct = Math.round((scoreCorrect / total) * 100);
+
+  let grade, msg, color;
+  if (pct >= 90) { grade = 'Excellent'; msg = 'Outstanding performance — you have a strong command of semiology.'; color = 'var(--correct)'; }
+  else if (pct >= 75) { grade = 'Good'; msg = 'Well done! A solid understanding with room to perfect a few areas.'; color = 'var(--accent)'; }
+  else if (pct >= 60) { grade = 'Satisfactory'; msg = 'You\'re on the right track. Review the topics you missed and try again.'; color = '#ffb300'; }
+  else { grade = 'Needs Review'; msg = 'Keep studying — semiology takes practice. Go through the topics again.'; color = 'var(--wrong)'; }
+
+  document.getElementById('result-pct').textContent = pct + '%';
+  document.getElementById('result-pct').style.color = color;
+  document.getElementById('result-grade').textContent = grade;
+  document.getElementById('result-grade').style.color = color;
+  document.getElementById('result-msg').innerHTML = `${msg}<br><br><span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted)">${scoreCorrect} correct · ${scoreWrong} wrong · ${total} total</span>`;
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+function showStartScreen() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
